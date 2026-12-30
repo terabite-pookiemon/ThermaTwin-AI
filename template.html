@@ -1,0 +1,111 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ThermaTwin AI prototype</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Carlito,Calibri,system-ui,"Noto Sans Devanagari",sans-serif;background:#fafaf8;color:#2b3a42}
+header{display:flex;gap:14px;align-items:center;padding:14px 24px;background:#2b3a42;color:#fff;flex-wrap:wrap}h1{font:700 22px Caladea,Cambria,serif;margin:0}
+.sim{background:#fbeab5;color:#2b3a42;border-radius:20px;padding:3px 12px;font-size:13px;font-weight:700}
+nav{display:flex;gap:6px;padding:10px 24px;flex-wrap:wrap}button{font:inherit;border:1px solid #cfd6d9;background:#fff;border-radius:8px;padding:6px 14px;cursor:pointer;color:inherit}button.on{background:#2e7d78;color:#fff;border-color:#2e7d78}
+main{padding:4px 24px 24px}.tab{display:none}.tab.on{display:block}
+.row{display:flex;gap:16px;flex-wrap:wrap}.card{background:#fff;border:1px solid #e3e6e8;border-radius:12px;padding:14px}
+.k{flex:1;min-width:150px}.k b{display:block;font:700 30px Caladea,Cambria,serif;color:#2e7d78}.k span{font-size:13px;color:#667}
+canvas{width:100%;height:auto}h3{margin:0 0 8px;font:700 17px Caladea,Cambria,serif}
+.phone{width:310px;border:3px solid #2b3a42;border-radius:28px;background:#eee7dc;padding:12px;height:430px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden}
+.msg{background:#fff;border-radius:10px;padding:8px 10px;margin-top:8px;font-size:15px}.msg.me{background:#d9f3c8;align-self:flex-end}.msg small{color:#889;display:block;font-size:11px}
+.controls{display:flex;gap:18px;flex-wrap:wrap;align-items:center;margin:12px 0;font-size:14px}input[type=range]{vertical-align:middle}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{border-bottom:1px solid #e3e6e8;padding:7px 8px;text-align:right}td:first-child,th:first-child{text-align:left}
+.alert{background:#f9ddc6;border-radius:10px;padding:12px;font-weight:700}.note{font-size:13px;color:#667}
+body{background:#f4f5f1;font:14px Arial,sans-serif;color:#23393d;font-variant-numeric:tabular-nums}
+header{background:#183638;padding:16px 4%;gap:22px}h1,h3,.k b,h2{font-family:Georgia,serif}h1{font-size:24px}h1 i{color:#ffb574;font-style:normal}.sim{margin-left:auto;font-size:11px;letter-spacing:1px;background:#ffdfb8;padding:6px 12px}
+main,nav{width:94%;max-width:1420px;margin:auto;padding:0 10px}nav{border-bottom:1px solid #cfd9d5;gap:24px;margin-bottom:20px}
+nav button,nav button.on{color:#58696a;border:0;border-radius:0;padding:16px 0;background:none;border-bottom:3px solid transparent;font-weight:bold}
+nav button.on{color:#126e63;border-color:#126e63}
+button:hover{background:#e4eee8;color:#126e63}button{font-weight:600}#play{background:#126e63;color:white;border:none;padding:11px;width:120px}
+input{accent-color:#16796d;cursor:pointer;max-width:100%}
+.controls{gap:16px;background:#e5ebe6;padding:14px;border-radius:12px;margin:0 0 14px}
+.controls label{flex:1;min-width:135px;font-size:13px;font-weight:600;display:grid;grid-template-columns:1fr auto;gap:4px}
+.controls input{grid-row:2;grid-column:span 2;width:100%;height:14px;margin:0}.controls b{color:#10685f}
+.card{min-width:0!important;box-shadow:0 2px 3px #20373406;padding:18px;overflow:auto}h3{font-size:20px;margin-bottom:15px}
+.k{min-width:144px!important;padding:14px 17px}.k b{margin-bottom:4px;color:#20393b}.k:nth-child(4){background:#146c61}.k:nth-child(4) *{color:white}
+.row{gap:12px}.phone{background:#ece8dc;border:2px solid #284343;height:401px;padding:0;width:304px;border-radius:22px;justify-content:start}
+.chathead{background:#234746;color:white;padding:10px 14px;font-weight:bold}.chathead button{float:right;background:#ffffff18;border-color:#ffffff45;font-size:13px}
+.chathead small{display:block;color:#cfddd9;margin-top:4px;font-weight:400}
+#chat{padding:10px;overflow:auto;flex:1}.msg{font-size:14px;line-height:1.35;width:91%;margin-top:6px}.msg.me{margin-left:auto;width:fit-content;background:#cbead9}.msg small{color:#546663}
+#loss{display:flex;justify-content:space-between;flex-wrap:wrap;background:#f6f6f2;padding:11px;border-radius:8px;gap:8px;font-size:13px}
+.note,footer{color:#536566;line-height:1.6}footer{font-size:12px;padding:16px 0}
+#c1{height:265px}#c2{height:320px}table{font-size:14px}th,td{padding:12px 6px}th{background:#eef3ef}h2{margin:4px 0 18px;font-size:28px}
+#summary{background:#193c3e;color:white;padding:24px;border-radius:14px;margin:14px 0;font-size:17px;line-height:1.7}
+#summary strong{font: bold 42px Georgia;color:#9ae5cd}
+@media(max-width:850px){.row>.card:not(.k){flex-basis:100%!important;width:100%!important}.phone{width:100%}nav{gap:12px;font-size:12px}header{gap:9px}.sim{margin:0}.k{flex-basis:42%}.controls label{min-width:115px}#kpis{gap:6px}.k b{font-size:24px}.k{padding:10px}h3{font-size:17px}table{font-size:12px}.card{padding:12px}td,th{padding:9px 3px}}
+</style></head><body>
+<header><h1><i>♨</i> ThermaTwin <i>AI</i></h1><span>Furnace 02　 /　 Furnace oil　 /　 06:00 – 14:00</span><span class="sim">PROTOTYPE · SIMULATED DATA</span></header>
+<nav><button data-t="live">Live shift</button><button data-t="health">Furnace health</button><button data-t="fuel">Fuel switch and carbon</button><button data-t="study">200-shift study</button><button data-t="plan">System design</button></nav>
+<main>
+<section class="tab" id="live">
+<div class="controls"><button id="play">▶ Play shift</button><label>Time <input type="range" id="t" min="0" max="479" value="335"> <b id="clock"></b></label>
+<label>Starting O₂ <input type="range" id="o2" min="5" max="11" step="0.5" value="8.5"> <b id="o2v"></b></label>
+<label>Flue temp <input type="range" id="fl" min="350" max="700" step="25" value="500"> <b id="flv"></b></label>
+<label>Follow rate <input type="range" id="fw" min="0" max="1" step="0.05" value="0.7"> <b id="fwv"></b></label>
+<button onclick="location.href=location.pathname">Reset</button></div>
+<div class="row" id="kpis"></div>
+<div class="row" style="margin-top:16px"><div class="card" style="flex:1;min-width:420px"><h3>Flue oxygen · %</h3><canvas id="c1" width="860" height="330"></canvas><div id="loss"></div></div>
+<div class="phone"><div class="chathead"><button id="lang">हिंदी</button>Operator chat<small>Simulated replies · Damper 2</small></div><div id="chat"></div></div></div></section>
+<section class="tab" id="health"><h2>Refractory monitoring</h2><div class="controls"><label>Shell trend<select id="wear" onchange="health()"><option>Rising</option><option>Stable</option></select></label></div><div id="alert" class="alert"></div><div class="card" style="margin-top:14px;max-width:1200px"><h3>Zone 3 shell temperature, last 30 days (simulated wear), °C</h3><canvas id="c2" width="960" height="360"></canvas><div id="loss"></div></div>
+<p class="note">Method: least-squares trend over the latest 14 daily readings, projected to a 200 °C limit (the limit is an assumption, set per lining).</p></section>
+<section class="tab" id="fuel"><h2>Fuel economics &amp; batch emissions</h2><div class="row"><div class="card" style="flex:1;min-width:460px"><h3>Fuel-switch simulator, 10 t/day</h3><div class="controls"><label>Oil ₹/L <input id="p0" type="range" min="35" max="90" value="50"> <b></b></label><label>PNG ₹/SCM <input id="p1" type="range" min="30" max="80" value="50"> <b></b></label><label>Biomass ₹/kg <input id="p2" type="range" min="7" max="20" value="12"> <b></b></label></div><table id="ft"></table><p class="note">Based on this full simulated shift × 3,000 t/year. Pellets assume 10% extra energy. Prices are editable assumptions, not quotes. Excludes conversion CapEx. Biomass CO₂ counted as biogenic zero; supply-chain emissions excluded.</p></div>
+<div class="card" style="width:380px"><h3>Carbon Passport, one batch</h3><label>Batch <select id="batch" onchange="fuel()"><option>01 · 06:00</option><option>02 · 08:00</option><option>03 · 10:00</option><option>04 · 12:00</option></select></label><table id="cp"></table><p class="note">Assumed factors · 0.279 kg CO₂/kWh oil and 0.71 kg CO₂/kWh electricity.</p><button onclick="downloadTable()">↓ Export batch CSV</button></div></div></section>
+<section class="tab" id="study"><h2>How repeatable are the savings?</h2><div class="controls" id="scenario"></div><div id="summary"></div><div class="row" id="annuals"></div>
+<p class="note">200 paired eight-hour shifts · seeds 1–200 · identical disturbances within each pair. Annual estimates use the rounded median, 650 kWh/t, 3,000 t/year and ₹50/L. The live replay shows only seed 7.</p>
+<div class="card"><h3>Conservative business case</h3>At an assumed ₹4.8 lakh gross saving per year, ₹8,000/month software leaves ₹32,000/month. Estimated installation of ₹1.4 lakh pays back in 4.4 months. This separate example holds savings fixed.</div></section>
+<section class="tab" id="plan"><h2>Proposed deployment</h2><p>Built today · Local model, simulated operator chat, dashboard and batch exports. All hardware, messaging, cloud and ERP links are planned.</p><img style="width:100%;max-height:64vh;object-fit:contain" alt="Planned sensing, edge gateway, cloud analytics and operator interface" src="ThermaTwin_architecture.png"></section>
+<footer>Yuva Yodha 2026　 /　 Challenge 04　 ·　 Aayan Rai &amp; Saurabh Raj　 ·　 Simulation only. No PLC connection. Never use these settings on operating equipment.</footer></main>
+<script>
+/*TWIN*/
+const $=id=>document.getElementById(id),Q=new URLSearchParams(location.search);let hi=Q.get('lang')==='hi',R,timer;
+const clock=m=>String(6+Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
+function sim(){R=compare({seed:7,baseO2:+$('o2').value,flue:+$('fl').value,follow:+$('fw').value})}
+function chart(cv,series,ymin,ymax,xlab){const W=cv.clientWidth,H=cv.clientHeight,L=32,B=30;cv.width=W*2;cv.height=H*2;const c=cv.getContext('2d');c.scale(2,2);if(W<500)xlab=xlab.filter((_,i)=>i%2===0||i===xlab.length-1);c.clearRect(0,0,W,H);c.font='12px Arial';c.lineWidth=1;
+ for(let i=0;i<=5;i++){const v=ymin+(ymax-ymin)*i/5,y=H-B-(H-B-38)*i/5;c.strokeStyle='#e3e6e8';c.beginPath();c.moveTo(L,y);c.lineTo(W,y);c.stroke();c.fillStyle='#667';c.fillText(Math.round(v),12,y+5)}
+ xlab.forEach(([f,s])=>c.fillText(s,L+f*(W-L-45),H-8));
+ series.forEach(s=>{c.strokeStyle=s.col;c.lineWidth=s.w||2;c.setLineDash(s.dash||[]);c.beginPath();s.y.forEach((v,i)=>{const x=L+i/(s.n-1)*(W-L-6),y=H-B-(v-ymin)/(ymax-ymin)*(H-B-38);i?c.lineTo(x,y):c.moveTo(x,y)});c.stroke();c.setLineDash([])});
+ let x=L+8;series.forEach(s=>{c.fillStyle=s.col;c.fillRect(x,8,14,10);c.fillStyle='#2b3a42';c.fillText(s.name,x+20,18);x+=c.measureText(s.name).width+31})}
+function draw(){const m=+$('t').value;$('clock').textContent=clock(m);$('o2v').textContent=$('o2').value+'%';$('flv').textContent=$('fl').value+' °C';$('fwv').textContent=Math.round($('fw').value*100)+'%';
+ const t=R.twin.rows,b=R.base.rows,avg=(r,k)=>r.slice(0,m+1).reduce((s,x)=>s+x[k],0)/(m+1),sec=avg(t,'sec'),bs=avg(b,'sec'),save=(1-sec/bs)*100;
+ const kp=[[t[m].o2.toFixed(1)+'%','Flue O₂ now (target 2.7%)'],[t[m].eff.toFixed(1)+'%','Thermal efficiency now'],[Math.round(sec),'SEC this shift, kWh/t (baseline '+Math.round(bs)+')'],[save.toFixed(1)+'%','Fuel saved so far vs baseline'],[Math.round(sec*CFG.efOil),'kg CO₂ per tonne, from fuel']];
+ $('kpis').innerHTML=kp.map(k=>`<div class="card k"><b>${k[0]}</b><span>${k[1]}</span></div>`).join('');
+ const cut=r=>r.slice(0,m+1).map(x=>x.o2);
+ chart($('c1'),[{name:'Baseline',y:cut(b),n:480,col:'#d05a27'},{name:'With nudges',y:cut(t),n:480,col:'#2e7d78',w:2.5},{name:'Target',y:Array(480).fill(2.7),n:480,col:'#667',dash:[6,5]}],0,15,[[0,'06:00'],[.25,'08:00'],[.5,'10:00'],[.75,'12:00'],[1,'14:00']]);
+ $('loss').innerHTML=['Flue '+Math.round(t[m].tf)+' °C','Shell '+Math.round(t[m].ts)+' °C','Stack loss '+t[m].stack.toFixed(1)+'%','Wall loss '+t[m].wall.toFixed(1)+'%'].map(x=>'<b>'+x+'</b>').join('');
+ let h=`<div class="msg">${hi?'सेंसर ठीक हैं। भट्ठी 2 की निगरानी शुरू।':'Sensors OK. Monitoring Furnace 2.'}<small>06:00</small></div>`;
+ R.twin.nudges.filter(n=>n.m<=m).slice(-3).forEach(n=>{h+=`<div class="msg">${hi?`O₂ ${n.o2.toFixed(1)}% है। डैम्पर 2 को ${n.n} ${n.n>1?'खांचे':'खांचा'} बंद करें।`:`O₂ is ${n.o2.toFixed(1)}%. Close Damper 2 by ${n.n} notch${n.n>1?'es':''}.`}<small>${clock(n.m)}</small></div>`;
+  if(n.followed&&n.m+3<=m)h+=`<div class="msg me">${hi?'हो गया ✓':'Done ✓'}<small>${clock(n.m+3)}</small></div>`});
+ $('chat').innerHTML=h;$('chat').scrollTop=$('chat').scrollHeight;$('lang').textContent=hi?'English':'हिंदी'}
+function health(){const n=rng(3),y=Array.from({length:30},(_,d)=>128+($('wear').selectedIndex===0&&d>14?(d-14)*2.6:0)+(n()-0.5)*5),r=refractory(y);
+ $('alert').textContent=r.alert?`Refractory alert, Zone 3: rising ${r.slope.toFixed(1)} °C a day. At this rate it reaches 200 °C in about ${Math.round(r.days)} days. Flag for inspection.`:'Zone 3 stable.';
+ chart($('c2'),[{name:'Shell °C',y,n:30,col:'#d05a27',w:3},{name:'Limit 200 °C',y:Array(30).fill(200),n:30,col:'#667',dash:[6,5]}],100,220,[[0,'Day 1'],[.5,'Day 15'],[1,'Day 30']])}
+function fuel(){['p0','p1','p2'].forEach(i=>$(i).nextElementSibling.textContent=$(i).value);
+ const useful=R.twin.sec*3000; // kWh of fuel a year after nudging
+ const F=[['Furnace oil (today)',$('p0').value/10.5,0.279,1],['PNG',$('p1').value/9.6,0.202,1],['Biomass pellets',$('p2').value/4.4,0,1.1]];
+ $('ft').innerHTML='<tr><th>Fuel</th><th>₹ per tonne metal</th><th>Fuel cost, ₹ lakh a year</th><th>Fuel CO₂, t a year</th></tr>'+F.map(([n,p,e,pen])=>{const k=useful*pen;return `<tr><td>${n}</td><td>${Math.round(k*p/3000).toLocaleString('en-IN')}</td><td>${(k*p/1e5).toFixed(1)}</td><td>${Math.round(k*e/1000)}</td></tr>`}).join('');
+ const tonnes=2.5,idx=$('batch').selectedIndex,kWh=R.twin.rows.slice(idx*120,idx*120+120).reduce((s,x)=>s+x.sec,0)/120*tonnes,el=18*tonnes,co=kWh*CFG.efOil+el*CFG.efGrid;
+ $('cp').innerHTML=[['Batch','F2-S1-B0'+(idx+1)+' (simulated)'],['Metal',tonnes+' t'],['Furnace oil',Math.round(kWh/CFG.kWhPerL)+' L'],['Blower electricity',el+' kWh'],['Scope 1',Math.round(kWh*CFG.efOil)+' kg CO₂'],['Scope 2',Math.round(el*CFG.efGrid)+' kg CO₂'],['Intensity',(co/(tonnes*1000)).toFixed(3)+' kg CO₂ per kg']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}
+function downloadTable(){
+ const a=document.createElement('a');a.href='data:text/csv;charset=utf-8,'+encodeURIComponent('﻿'+Array.from($('cp').rows,r=>Array.from(r.cells,c=>c.textContent).join(',')).join('\r\n'));a.download='Simulated-Batch-'+($('batch').selectedIndex+1)+'.csv';a.click()
+}
+function study(){
+ const opts={baseO2:+$('so2').value,flue:+$('sfl').value,follow:+$('sfw').value};
+ const v=Array.from({length:200},(_,i)=>compare({...opts,seed:i+1}).savePct).sort((a,b)=>a-b),med=+v[100].toFixed(1),a=annual(med);
+ $('summary').innerHTML='<strong>'+med+'%</strong>　median fuel saving<br>Middle 80% of runs　'+v[20].toFixed(1)+'% – '+v[180].toFixed(1)+'%　 ·　 SEC　650 → '+Math.round(650*(1-med/100))+' kWh/t';
+ $('annuals').innerHTML=[[Math.round(a.litres).toLocaleString('en-IN')+' L','Annual oil saved'],[a.tCO2.toFixed(1)+' t','Annual CO₂ avoided'],['₹'+(a.rupees/1e5).toFixed(2)+' lakh','Gross annual fuel savings']].map(([x,y])=>'<div class="card k"><b>'+x+'</b>'+y+'</div>').join('')
+}
+for(const id of ['o2','fl','fw']){
+ const l=$(id).parentNode.cloneNode(true),i=l.querySelector('input'),b=l.querySelector('b');i.id='s'+id;b.removeAttribute('id');$('scenario').append(l);
+ i.oninput=()=>{b.textContent=id==='fw'?Math.round(i.value*100)+'%':i.value+(id==='fl'?' °C':'%')};i.onchange=study;i.oninput()
+}
+function refresh(){if($('live').classList.contains('on'))draw();else if($('health').classList.contains('on'))health()}
+window.onresize=refresh;
+function tab(n){if(timer)$('play').click();document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id===n));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===n));refresh();if(n==='study')study()}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+['o2','fl','fw'].forEach(i=>$(i).oninput=()=>{sim();draw();fuel()});$('t').oninput=draw;['p0','p1','p2'].forEach(i=>$(i).oninput=fuel);
+$('lang').onclick=()=>{hi=!hi;draw()};
+$('play').onclick=()=>{if(timer){clearInterval(timer);timer=0;$('play').textContent='▶ Play shift';return}if(+$('t').value>=479)$('t').value=0;$('play').textContent='❚❚ Pause';timer=setInterval(()=>{$('t').value=+$('t').value+2;draw();if(+$('t').value>=479)$('play').click()},120)};
+if(Q.get('t'))$('t').value=Q.get('t');sim();fuel();tab(Q.get('tab')||'live');
+</script></body></html>

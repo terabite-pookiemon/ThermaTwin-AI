@@ -1,0 +1,13 @@
+const assert = require('node:assert/strict');
+const T = require('./twin.js');
+const expected = require('./results.json');
+const result = T.compare({seed:7});
+assert.equal(result.twin.rows.length,480);
+assert.equal(result.twin.nudges[0].m,5);
+assert.ok(Math.abs(result.savePct-expected.seed7.save)<1e-8);
+assert.equal(T.compare({follow:0}).savePct,0);
+assert.equal(T.refractory(Array(14).fill(128)).alert,false);
+assert.equal(T.refractory(Array.from({length:14},(_,i)=>130+3*i)).alert,true);
+const runs = Array.from({length:200},(_,i)=>T.compare({seed:i+1}).savePct).sort((a,b)=>a-b);
+assert.deepEqual([20,100,180].map(i=>+runs[i].toFixed(1)),[11.1,12.2,12.6]);
+console.log('All reference cases passed.');
